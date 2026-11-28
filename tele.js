@@ -324,11 +324,11 @@
   sync.onEstado = estadoConexion;
   sync.escuchar(recibir);
 
-  // Vista de muestra si aún no hay datos (solo en modo demo).
+  // Portada de espera mientras el panel aún no ha subido nada (o no hay conexión).
   setTimeout(() => {
-    if (!datos && sync.tipo === 'demo') {
-      const e = LT.nuevoEstado('laser-tag');
-      recibir(LT.publico(e));
+    if (!datos) {
+      recibir(LT.publico(LT.nuevoEstado('laser-tag')));
+      if (sync.tipo !== 'demo') { primeraCarga = true; posAnteriores = null; }
     }
   }, 600);
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
