@@ -36,6 +36,8 @@ El repositorio es público: en la web solo sale el nombre de pila o el alias, lo
 
 Se eligen en el panel, pestaña Misión. Las reglas salen solas en la tele antes y durante la partida.
 
+Cada misión tiene además una historia corta (para ambientar a los niños) y un vídeo libre de Pexels, sin logos ni marcas. La historia sale en la tele con su vídeo antes de las reglas, y en el panel al elegir la misión. Se cambian en juegos.js (campos historia y video).
+
 ### Captura del núcleo (10 min)
 
 Los tres equipos a la vez: defiende tu núcleo y roba el de los rivales.

@@ -273,7 +273,7 @@ window.LT = window.LT || {};
       marca: ahora,
       partida: {
         id: p.id, ronda: p.ronda, fase: p.fase, ganador: p.ganador,
-        mision: { id: mision.id, nombre: mision.nombre, descripcion: mision.descripcion, reglas: mision.reglas || [] },
+        mision: { id: mision.id, nombre: mision.nombre, descripcion: mision.descripcion, reglas: mision.reglas || [], historia: mision.historia || '', video: mision.video || '' },
         timer: { estado: p.timer.estado, restanteMs: LT.restante(p.timer, ahora), duracionMs: p.timer.duracionMs },
         aviso: p.aviso, agente
       },

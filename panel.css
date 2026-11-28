@@ -90,6 +90,7 @@ body.panel::before { content: ""; position: fixed; inset: 0 0 auto; height: env(
 .mis b { font: 700 19px var(--display); }
 .mis span { font-size: 14px; color: var(--tenue); }
 .mis.on { border-color: var(--marca); box-shadow: 0 0 0 1px var(--marca), 0 0 20px rgba(181,220,42,.25); }
+.mis-historia { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(61,187,255,.08); border: 1px solid rgba(61,187,255,.3); font-size: 14px; font-style: italic; line-height: 1.4; color: var(--tinta) !important; }
 .mis-reglas { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: var(--tinta); display: grid; gap: 4px; }
 .mis-montaje { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(181,220,42,.08); border: 1px solid rgba(181,220,42,.3); font-size: 13px; color: var(--tinta) !important; }
 .mis-montaje b { font: 700 13px var(--texto); color: var(--marca); }

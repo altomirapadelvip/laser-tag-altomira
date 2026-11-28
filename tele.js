@@ -4,6 +4,7 @@
   const esc = LT.esc;
   const ROTACION_MS = 10000;
   const LECTURA_MS = 16000;   // reglas y normas: más tiempo para leerlas
+  const HISTORIA_MS = 22000;  // la historia de la misión, con su vídeo
   let normaTurno = 0;
 
   const ICONOS = {
@@ -217,6 +218,7 @@
       lista.push({ id: 'premios', pinta: () => slidePremios(r) });
     } else if (!datos.jugadores.length || !datos.partida.ronda && datos.jugadores.every(j => j.pts === 0)) {
       lista.push({ id: 'portada', pinta: slidePortada });
+      if (hayHistoria()) lista.push({ id: 'historia', pinta: slideHistoria, ms: HISTORIA_MS });
       if (hayReglas()) lista.push({ id: 'reglas', pinta: slideReglas, ms: LECTURA_MS });
       if (hayNormas()) lista.push({ id: 'normas', pinta: slideNormas, ms: LECTURA_MS });
       if (QR_RANKING) lista.push({ id: 'mes', pinta: slideMes });
@@ -224,6 +226,7 @@
     } else {
       lista.push({ id: 'general', pinta: () => slideGeneral(r) });
       lista.push({ id: 'equipos', pinta: slideEquipos });
+      if (hayHistoria()) lista.push({ id: 'historia', pinta: slideHistoria, ms: HISTORIA_MS });
       if (hayReglas()) lista.push({ id: 'reglas', pinta: slideReglas, ms: LECTURA_MS });
       if (VIDEO) lista.push({ id: 'video', pinta: () => '' });
       ESPECIALES.forEach(es => { if (r[es.id] && r[es.id].length && (es.id !== 'superviviente' || datos.partida.ronda)) lista.push({ id: es.id, pinta: () => slideEspecial(es, r[es.id]) }); });
@@ -268,6 +271,9 @@
         el.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
       });
     }
+    const hv = esc_.querySelector('.cuento-video');
+    if (hv) ponerVideoHistoria(hv, datos.partida.mision.video);
+    else if (videoHistoria) videoHistoria.pause();
     $('puntosSlide').innerHTML = slides.length > 1 ? slides.map((_, i) => '<i class="' + (i === idx ? 'on' : '') + '"></i>').join('') : '';
   }
 
@@ -275,6 +281,7 @@
 
   /* ---------- Reglas de la misión y normas ---------- */
   const juegoCfg = () => (datos && LT.JUEGOS && LT.JUEGOS[datos.juego.id]) || null;
+  const hayHistoria = () => !!datos.partida.mision.historia;
   const hayReglas = () => !!(datos.partida.mision.reglas && datos.partida.mision.reglas.length);
   const hayNormas = () => { const j = juegoCfg(); return !!(j && j.normas && j.normas.length); };
 
@@ -288,6 +295,29 @@
       (puntos.length ? '<div class="reglas-puntos"><h3>Puntos</h3>' + puntos.map(a =>
         '<div class="rp' + (a.puntos < 0 ? ' menos' : '') + '"><span>' + esc(a.nombre) + '</span><b class="num">' + (a.puntos > 0 ? '+' : '') + a.puntos + '</b></div>').join('') + '</div>' : '') +
       '</div>';
+  }
+
+  /* ---------- Historia de la misión, con su vídeo (el elemento <video> se reutiliza para no cortar el clip) ---------- */
+  let videoHistoria = null;
+  function ponerVideoHistoria(caja, url) {
+    if (!/^https:\/\/\S+\.mp4$/i.test(url || '')) { caja.remove(); return; }
+    if (!videoHistoria) {
+      videoHistoria = document.createElement('video');
+      videoHistoria.muted = true; videoHistoria.defaultMuted = true; videoHistoria.loop = true; videoHistoria.playsInline = true; videoHistoria.preload = 'auto';
+      videoHistoria.setAttribute('muted', ''); videoHistoria.setAttribute('playsinline', ''); videoHistoria.setAttribute('aria-hidden', 'true');
+    }
+    if (videoHistoria.getAttribute('src') !== url) videoHistoria.src = url;
+    caja.appendChild(videoHistoria);
+    const p = videoHistoria.play(); if (p) p.catch(() => {});
+  }
+
+  function slideHistoria() {
+    const m = datos.partida.mision;
+    const frases = String(m.historia).split(/(?<=[.!?…])\s+/);
+    return titulo('La historia', m.nombre) +
+      '<div class="cuento' + (m.video ? '' : ' sin-video') + '"><div class="cuento-txt">' +
+      frases.map((f, i) => '<p style="animation-delay:' + (0.2 + i * 0.5).toFixed(1) + 's">' + esc(f) + '</p>').join('') + '</div>' +
+      (m.video ? '<div class="cuento-video video-marco"></div>' : '') + '</div>';
   }
 
   function slideNormas() {
