@@ -31,14 +31,47 @@
   const suben = new Map();  // id -> caduca
   let primeraCarga = true;
 
-  /* ---------- Vídeo promocional (YouTube sin cookies, sin sonido, en bucle) ---------- */
+  /* ---------- Vídeos promocionales (clips libres, sin sonido, uno tras otro en bucle) ---------- */
   const cfgVideo = (window.LT_CONFIG && window.LT_CONFIG.video) || {};
-  const VIDEO = /^[\w-]{11}$/.test(cfgVideo.youtube || '') ? cfgVideo.youtube : '';
+  const CLIPS = (cfgVideo.clips || []).filter(u => /^https:\/\/\S+\.mp4$/i.test(u));
+  const VIDEO = CLIPS.length > 0;
   if (VIDEO) {
-    const p = 'autoplay=1&mute=1&loop=1&playlist=' + VIDEO + '&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3';
-    $('videoMarco').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + '?' + p + '" title="Vídeo de Láser Tag" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>';
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.loop = CLIPS.length === 1;
+    let n = 0, fallos = 0;
+    const poner = () => { v.src = CLIPS[n]; const p = v.play(); if (p) p.catch(() => {}); };
+    const siguiente = () => { n = (n + 1) % CLIPS.length; poner(); };
+    v.addEventListener('ended', siguiente);
+    v.addEventListener('playing', () => { fallos = 0; });
+    v.addEventListener('error', () => { if (++fallos < CLIPS.length * 2) setTimeout(siguiente, 1000); else setTimeout(() => { fallos = 0; siguiente(); }, 60000); });
+    $('videoMarco').appendChild(v);
+    poner();
     $('videoPie').textContent = cfgVideo.texto || '';
     $('videoCaja').hidden = false;
+  }
+
+  /* ---------- QR de reservas (siempre visible en el pie, y en grande junto al vídeo) ---------- */
+  const cfgRes = (window.LT_CONFIG && window.LT_CONFIG.reservas) || {};
+  function qrSvg(texto) {
+    if (typeof qrcode !== 'function') return '';
+    const q = qrcode(0, 'M'); q.addData(texto); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" role="img" aria-label="Código QR de reservas" shape-rendering="crispEdges"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#04050d"/></svg>';
+  }
+  if (/^https?:\/\//.test(cfgRes.url || '')) {
+    const svg = qrSvg(cfgRes.url);
+    if (svg) {
+      const web = cfgRes.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+      const tit = esc(cfgRes.titulo || 'Reserva tu actividad');
+      const tel = cfgRes.tel ? '<span class="qr-tel">' + esc(cfgRes.tel) + '</span>' : '';
+      $('qrPie').innerHTML = svg + '<div class="qr-txt"><span class="qr-tit">' + tit + '</span><b>' + esc(web) + '</b>' + tel + '</div>';
+      $('qrPie').hidden = false;
+      $('qrGrande').innerHTML = '<span class="qr-tit">' + tit + '</span>' + svg + '<span class="qr-cta">Escanéame con el móvil</span><b>' + esc(web) + '</b>' + tel;
+      $('qrGrande').hidden = false;
+    }
   }
 
   const eqDe = (id) => (datos && datos.equipos.find(e => e.id === id)) || { nombre: '', color: '#9aa3d6' };

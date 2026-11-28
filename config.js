@@ -7,10 +7,20 @@ window.LT_CONFIG = {
     rama: 'datos',      // rama donde se guardan los datos en directo
     ruta: 'data/marcador.json'
   },
-  // Vídeo promocional de la tele (YouTube, sin sonido y en bucle). Para cambiarlo,
-  // pon aquí el código que va después de "v=" en el enlace de YouTube. Vacío = sin vídeo.
+  // Vídeos de la tele: sin sonido, uno detrás de otro y en bucle. Son clips libres de Pexels
+  // (uso gratuito, sin logos ni marcas). Para poner uno vuestro, sustituye o añade su dirección .mp4.
   video: {
-    youtube: 'p7-_Ht08cuk',
+    clips: [
+      'https://videos.pexels.com/video-files/6499145/6499145-hd_1280_720_25fps.mp4',
+      'https://videos.pexels.com/video-files/6498266/6498266-hd_1280_720_25fps.mp4',
+      'https://videos.pexels.com/video-files/13306927/13306927-hd_1280_720_24fps.mp4'
+    ],
     texto: 'Láser Tag en el Complejo Altomira'
+  },
+  // Código QR de reservas que se ve siempre en la tele.
+  reservas: {
+    url: 'https://altomira.taykus.com',
+    titulo: 'Reserva tu actividad',
+    tel: '621 191 756'
   }
 };

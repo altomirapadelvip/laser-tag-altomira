@@ -44,7 +44,7 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
   border: 2px solid var(--marca); background: #000;
   box-shadow: 0 0 2.6rem rgba(181,220,42,.35), inset 0 0 0 1px rgba(181,220,42,.4);
 }
-.video-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.video-marco video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .video-marco::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 4px); }
 .video-pie { font: 700 1.3rem var(--display); letter-spacing: .25em; text-transform: uppercase; color: var(--marca); text-shadow: 0 0 .8rem rgba(181,220,42,.5); text-align: center; }
 .escena[data-video="portada"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.4rem; }
@@ -53,6 +53,24 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
 .escena[data-video="solo"] .escenario { display: none; }
 .escena[data-video="solo"] .video-caja { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
 .escena[data-video="solo"] .video-marco { width: auto; height: 100%; max-width: 100%; }
+
+/* QR de reservas: siempre en el pie; en grande junto al vídeo cuando el vídeo ocupa el escenario */
+.qr-grande { display: none; }
+.escena[data-video="solo"] { grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; }
+.escena[data-video="solo"] .qr-grande { display: grid; }
+.qr-grande { align-content: center; justify-items: center; text-align: center; gap: .8rem; padding: 1.6rem 2rem; border-radius: 1.2rem; border: 2px solid var(--marca); background: rgba(10,13,34,.85); box-shadow: 0 0 2.6rem rgba(181,220,42,.3); align-self: center; }
+.qr-grande svg { width: 17rem; height: auto; border-radius: .8rem; }
+.qr-grande .qr-tit { font: 700 2rem var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--marca); text-shadow: 0 0 1rem rgba(181,220,42,.5); }
+.qr-grande .qr-cta { font: 600 1.1rem var(--display); letter-spacing: .25em; text-transform: uppercase; color: var(--tenue); }
+.qr-grande b { font: 700 1.7rem var(--display); }
+.qr-grande .qr-tel { font: 700 2.2rem var(--display); color: var(--marca); font-variant-numeric: tabular-nums; }
+.qr-pie { display: flex; align-items: center; gap: .9rem; padding: .35rem .9rem .35rem .35rem; border-radius: .8rem; border: 2px solid var(--marca); background: rgba(10,13,34,.9); box-shadow: 0 0 1.6rem rgba(181,220,42,.25); }
+.qr-pie svg { width: 4.6rem; height: auto; border-radius: .4rem; flex: none; }
+.qr-pie .qr-txt { display: grid; line-height: 1.15; }
+.qr-pie .qr-tit { font: 700 .95rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--marca); }
+.qr-pie b { font: 700 1.2rem var(--display); }
+.qr-pie .qr-tel { font: 700 1.2rem var(--display); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.escena[data-video="solo"] ~ .pie .qr-pie { visibility: hidden; }
 .slide { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; gap: 1.4rem; animation: entra .7s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(1.5rem) scale(.985); } }
 .slide-tit { display: flex; align-items: baseline; gap: 1.4rem; flex-wrap: wrap; }
@@ -82,10 +100,10 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
 @keyframes sube { from { transform: scaleY(0); } }
 .peana .cab { display: grid; justify-items: center; gap: .2rem; animation: entra .6s both; animation-delay: 1.2s; }
 
-.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; align-content: start; min-width: 0; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; align-content: start; min-width: 0; }
 .fila {
   display: grid; grid-template-columns: 3.2rem .5rem 1fr auto; align-items: center; gap: 1rem;
-  padding: .55rem 1.2rem; border-radius: .5rem;
+  padding: .42rem 1.2rem; border-radius: .5rem;
   background: rgba(19,24,56,.72); border: 1px solid var(--borde);
   font-size: 1.7rem; min-width: 0; position: relative;
 }
@@ -138,7 +156,7 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
 .galardon b { font: 700 1.6rem var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Pie ---------- */
-.pie { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2rem; }
+.pie { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 2rem; }
 .mini-equipos { display: flex; gap: 1.6rem; flex-wrap: wrap; min-width: 0; }
 .mini { display: flex; align-items: baseline; gap: .6rem; font: 600 1.25rem var(--display); }
 .mini i { width: .9rem; height: .9rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 .7rem var(--c); align-self: center; }
@@ -185,6 +203,7 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
   .escenario { min-height: 60rem; }
   .escena[data-video="portada"] { grid-template-columns: 1fr; }
   .escena[data-video="portada"] .escenario { min-height: 40rem; }
+  .escena[data-video="solo"] { grid-template-columns: 1fr; }
   .escena[data-video="solo"] .video-marco { width: 100%; height: auto; }
   .barra-eq { grid-template-columns: 1fr auto; }
   .barra-eq .pista { grid-column: 1 / -1; grid-row: 2; }
