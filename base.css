@@ -1,0 +1,37 @@
+/* Estilo espacial común a la tele y al panel.
+   Colores de marca: cambia --marca y --marca-2 por los corporativos del Complejo Altomira. */
+:root {
+  color-scheme: dark;
+  --noche: #04050d;
+  --espacio: #0a0d22;
+  --casco: #131838;
+  --borde: #262d5e;
+  --tinta: #eef3ff;
+  --tenue: #9aa3d6;
+  --marca: #b5dc2a;   /* lima Altomira, en versión neón */
+  --marca-2: #39a936; /* verde Altomira */
+  --oro: #ffd23d;
+  --plata: #d5ddff;
+  --bronce: #ff9a52;
+  --peligro: #ff3d5e;
+  --ok: #3dff8f;
+  --display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --texto: "Exo 2", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: var(--noche); }
+body {
+  background: var(--noche);
+  color: var(--tinta);
+  font-family: var(--texto);
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Láser Tag Altomira</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tele.css">
+</head>
+<body class="tele">
+<canvas id="estrellas" aria-hidden="true"></canvas>
+
+<div class="pantalla" id="pantalla">
+  <header class="cabecera">
+    <div class="marca">
+      <img src="logo-altomira.webp" alt="Complejo Altomira" class="logo" id="logo">
+      <div class="marca-txt">
+        <span class="complejo">Complejo Altomira</span>
+        <span class="juego" id="juegoNombre">Láser Tag</span>
+        <span class="historia" id="historia">Rescate en la base alienígena</span>
+      </div>
+    </div>
+    <div class="mision">
+      <span class="eyebrow" id="rondaTxt">Misión</span>
+      <span class="mision-nombre" id="misionNombre">Captura del núcleo</span>
+    </div>
+    <div class="reloj" id="reloj" data-estado="parado">
+      <span class="reloj-num" id="relojNum">10:00</span>
+      <span class="reloj-estado" id="relojEstado">Preparados</span>
+    </div>
+  </header>
+
+  <main class="escenario" id="escenario" aria-live="polite"></main>
+
+  <footer class="pie">
+    <div class="mini-equipos" id="miniEquipos"></div>
+    <div class="puntos-slide" id="puntosSlide"></div>
+    <div class="directo" id="directo"><i></i><span>Conectando…</span></div>
+  </footer>
+</div>
+
+<div class="aviso" id="aviso" hidden>
+  <div class="aviso-caja">
+    <div class="aviso-txt" id="avisoTxt">¡NÚCLEO CAPTURADO!</div>
+    <div class="aviso-sub" id="avisoSub"></div>
+  </div>
+</div>
+
+<div class="toast-sube" id="toastSube" hidden></div>
+
+<div class="config" id="config" hidden>
+  <form class="config-caja" id="configForm">
+    <h2>Conectar esta pantalla</h2>
+    <p>Datos del repositorio de GitHub donde el panel sube el marcador. El token debe ser de <strong>solo lectura</strong>.</p>
+    <label for="cOwner">Usuario de GitHub</label><input id="cOwner" autocomplete="off">
+    <label for="cRepo">Repositorio</label><input id="cRepo" autocomplete="off">
+    <label for="cToken">Token de solo lectura (opcional, para actualizar cada 2 s)</label><input id="cToken" type="password" autocomplete="off">
+    <div class="config-botones"><button type="submit">Guardar y conectar</button><button type="button" id="cDemo">Usar modo demo</button></div>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="juegos.js"></script>
+<script src="motor.js"></script>
+<script src="sync.js"></script>
+<script src="tele.js"></script>
+</body>
+</html>

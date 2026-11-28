@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel Láser Tag Altomira</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#04050d">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+<header class="barra">
+  <div class="barra-izq">
+    <span class="barra-juego" id="pJuego">Láser Tag</span>
+    <span class="barra-mision" id="pMision">Captura del núcleo</span>
+  </div>
+  <button class="barra-reloj num" id="pReloj" data-estado="parado" aria-label="Ir a misión">10:00</button>
+  <span class="sync" id="pSync" data-e="demo"><i></i><span>Demo</span></span>
+</header>
+
+<main class="vistas">
+  <!-- MARCAR -->
+  <section class="vista" id="v-marcar">
+    <div class="filtros">
+      <input type="search" id="buscar" placeholder="Buscar jugador…" autocomplete="off" aria-label="Buscar jugador">
+      <div class="chips" id="chipsEquipo"></div>
+    </div>
+    <div class="jugadores" id="listaMarcar"></div>
+    <p class="vacio" id="vacioMarcar" hidden>Aún no hay jugadores. Añádelos en <b>Jugadores</b>.</p>
+  </section>
+
+  <!-- MISIÓN -->
+  <section class="vista" id="v-mision" hidden>
+    <div class="reloj-grande">
+      <span class="eyebrow" id="mRonda">Ronda 0</span>
+      <span class="reloj-num num" id="mReloj">10:00</span>
+      <span class="reloj-est" id="mEstado">Preparados</span>
+    </div>
+    <div class="controles">
+      <button class="ctl ctl-ok" id="bIniciar">Iniciar</button>
+      <button class="ctl ctl-aviso" id="bPausar">Pausar</button>
+      <button class="ctl ctl-mal" id="bTerminar" data-confirmar="¿Terminar la ronda?">Terminar</button>
+    </div>
+    <div class="minutos">
+      <span>Duración</span>
+      <button class="mini-btn" data-min="-1" aria-label="Un minuto menos">−</button>
+      <b class="num" id="mMin">10</b><span>min</span>
+      <button class="mini-btn" data-min="1" aria-label="Un minuto más">+</button>
+    </div>
+    <h3 class="sec">Elegir misión</h3>
+    <div class="misiones" id="listaMisiones"></div>
+  </section>
+
+  <!-- JUGADORES -->
+  <section class="vista" id="v-jugadores" hidden>
+    <form class="tarjeta" id="formAlta">
+      <h3>Añadir jugador</h3>
+      <div class="fila-form">
+        <input id="altaNombre" placeholder="Nombre" required autocomplete="off" aria-label="Nombre">
+        <select id="altaEquipo" aria-label="Equipo"></select>
+      </div>
+      <input id="altaAlias" placeholder="Alias de combate (opcional)" autocomplete="off" aria-label="Alias">
+      <button class="btn-pri" type="submit">Añadir</button>
+    </form>
+    <details class="tarjeta">
+      <summary>Pegar lista completa</summary>
+      <p class="ayuda">Un jugador por línea. Puedes poner el equipo detrás de una coma: <code>Lucía, verdes</code>. Si no pones equipo, los reparto para que queden igualados.</p>
+      <textarea id="pegarLista" rows="7" placeholder="Lucía, verdes&#10;Hugo, rojos&#10;Martina&#10;…"></textarea>
+      <button class="btn-pri" id="bPegar" type="button">Añadir todos</button>
+    </details>
+    <div class="cab-lista">
+      <h3 id="tJugadores">Jugadores</h3>
+      <button class="btn-sec" id="bRepartir" type="button" data-confirmar="¿Repartir todos al azar?">Repartir al azar</button>
+    </div>
+    <div class="lista-jug" id="listaJugadores"></div>
+  </section>
+
+  <!-- PARTIDA -->
+  <section class="vista" id="v-partida" hidden>
+    <div class="tarjeta agente">
+      <h3>Agente Doble <span class="secreto">Solo lo ves tú</span></h3>
+      <div class="fila-form">
+        <select id="agJugador" aria-label="Agente Doble"></select>
+        <select id="agDestino" aria-label="Equipo al que se pasa"></select>
+      </div>
+      <p class="ayuda" id="agEstado"></p>
+      <div class="dos">
+        <button class="btn-pri" id="bCambiar" type="button" data-confirmar="¿Cambiar de bando ahora?">Cambiar de bando</button>
+        <button class="btn-sec" id="bRevelar" type="button" data-confirmar="¿Revelar en la tele?">Revelar en la tele</button>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Equipos</h3>
+      <div id="listaEquipos" class="equipos-ed"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Final de partida</h3>
+      <p class="ayuda">Al finalizar se suma el bonus del Agente Doble si su nuevo equipo gana, se muestra la entrega de premios en la tele y la partida pasa al historial.</p>
+      <button class="btn-pri ancho" id="bFinalizar" type="button" data-confirmar="¿Finalizar y mostrar premios?">Finalizar y mostrar premios</button>
+      <button class="btn-sec ancho" id="bVolverRank" type="button" hidden>Volver a los rankings en la tele</button>
+      <button class="btn-sec ancho" id="bNueva" type="button" data-confirmar="¿Empezar partida nueva? (los jugadores se quedan)">Nueva partida (mantiene jugadores)</button>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Historial de partidas</h3>
+      <div id="listaHistorial"></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="vista" id="v-ajustes" hidden>
+    <div class="tarjeta">
+      <h3>Juego</h3>
+      <div class="seg" id="segJuego"></div>
+    </div>
+    <div class="tarjeta">
+      <h3>Nombre en la tele</h3>
+      <div class="seg">
+        <button type="button" data-mostrar="nombre">Nombre</button>
+        <button type="button" data-mostrar="alias">Alias de combate</button>
+      </div>
+      <p class="ayuda">Son menores: en la web pública usa solo el nombre de pila o el alias. Nunca apellidos.</p>
+    </div>
+    <form class="tarjeta" id="formGit">
+      <h3>Conexión con GitHub</h3>
+      <p class="ayuda">El panel sube el marcador a tu repositorio en cada pulsación. El token se guarda solo en este aparato.</p>
+      <label for="gOwner">Usuario</label><input id="gOwner" autocomplete="off" autocapitalize="off">
+      <label for="gRepo">Repositorio</label><input id="gRepo" autocomplete="off" autocapitalize="off">
+      <label for="gToken">Token (permiso Contents: lectura y escritura)</label><input id="gToken" type="password" autocomplete="off">
+      <div class="dos">
+        <button class="btn-pri" type="submit">Guardar y probar</button>
+        <button class="btn-sec" type="button" id="bDemo">Usar modo demo</button>
+      </div>
+      <p class="ayuda" id="gEstado"></p>
+    </form>
+    <div class="tarjeta">
+      <h3>Pantalla de la tele</h3>
+      <a class="btn-sec ancho" id="enlaceTele" href="tele.html" target="_blank" rel="noopener">Abrir pantalla de la tele</a>
+    </div>
+    <div class="tarjeta">
+      <h3>Copia de seguridad</h3>
+      <div class="dos">
+        <button class="btn-sec" id="bCopiar" type="button">Copiar datos</button>
+        <button class="btn-sec" id="bRestaurarAbrir" type="button">Restaurar</button>
+      </div>
+      <div id="restaurarCaja" hidden>
+        <textarea id="restaurarTxt" rows="5" placeholder="Pega aquí la copia"></textarea>
+        <button class="btn-pri" id="bRestaurar" type="button" data-confirmar="¿Sustituir todo por la copia?">Restaurar copia</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="deshacer" id="bDeshacer" hidden><span>Deshacer</span><small id="deshacerTxt"></small></button>
+
+<nav class="nav" aria-label="Secciones">
+  <button data-v="marcar" class="on">Marcar</button>
+  <button data-v="mision">Misión</button>
+  <button data-v="jugadores">Jugadores</button>
+  <button data-v="partida">Partida</button>
+  <button data-v="ajustes">Ajustes</button>
+</nav>
+
+<div class="hoja" id="hoja" hidden>
+  <div class="hoja-caja" role="dialog" aria-modal="true" aria-labelledby="hojaTit">
+    <div class="hoja-cab"><h3 id="hojaTit"></h3><button class="cerrar" id="hojaCerrar" aria-label="Cerrar">✕</button></div>
+    <div id="hojaCuerpo"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="juegos.js"></script>
+<script src="motor.js"></script>
+<script src="sync.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
