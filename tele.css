@@ -34,7 +34,25 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
 @keyframes latido { 50% { opacity: .45; } }
 
 /* ---------- Escenario ---------- */
+.escena { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .escenario { position: relative; min-height: 0; }
+
+/* Cuadrito de vídeo: al lado de la portada, o a pantalla de escenario como un slide más. Nunca encima del marcador. */
+.video-caja { display: none; min-height: 0; min-width: 0; align-content: center; justify-items: center; gap: 1rem; }
+.video-marco {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden;
+  border: 2px solid var(--marca); background: #000;
+  box-shadow: 0 0 2.6rem rgba(181,220,42,.35), inset 0 0 0 1px rgba(181,220,42,.4);
+}
+.video-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.video-marco::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 4px); }
+.video-pie { font: 700 1.3rem var(--display); letter-spacing: .25em; text-transform: uppercase; color: var(--marca); text-shadow: 0 0 .8rem rgba(181,220,42,.5); text-align: center; }
+.escena[data-video="portada"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.4rem; }
+.escena[data-video="portada"] .video-caja { display: grid; }
+.escena[data-video="portada"] .portada h2 { font-size: 4.4rem; }
+.escena[data-video="solo"] .escenario { display: none; }
+.escena[data-video="solo"] .video-caja { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
+.escena[data-video="solo"] .video-marco { width: auto; height: 100%; max-width: 100%; }
 .slide { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; gap: 1.4rem; animation: entra .7s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(1.5rem) scale(.985); } }
 .slide-tit { display: flex; align-items: baseline; gap: 1.4rem; flex-wrap: wrap; }
@@ -165,6 +183,9 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
   .general, .especial { grid-template-columns: 1fr; }
   .podio { height: 24rem; }
   .escenario { min-height: 60rem; }
+  .escena[data-video="portada"] { grid-template-columns: 1fr; }
+  .escena[data-video="portada"] .escenario { min-height: 40rem; }
+  .escena[data-video="solo"] .video-marco { width: 100%; height: auto; }
   .barra-eq { grid-template-columns: 1fr auto; }
   .barra-eq .pista { grid-column: 1 / -1; grid-row: 2; }
   .pie { grid-template-columns: 1fr; }

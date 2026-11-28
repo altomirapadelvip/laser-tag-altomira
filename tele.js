@@ -31,6 +31,16 @@
   const suben = new Map();  // id -> caduca
   let primeraCarga = true;
 
+  /* ---------- Vídeo promocional (YouTube sin cookies, sin sonido, en bucle) ---------- */
+  const cfgVideo = (window.LT_CONFIG && window.LT_CONFIG.video) || {};
+  const VIDEO = /^[\w-]{11}$/.test(cfgVideo.youtube || '') ? cfgVideo.youtube : '';
+  if (VIDEO) {
+    const p = 'autoplay=1&mute=1&loop=1&playlist=' + VIDEO + '&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3';
+    $('videoMarco').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + '?' + p + '" title="Vídeo de Láser Tag" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>';
+    $('videoPie').textContent = cfgVideo.texto || '';
+    $('videoCaja').hidden = false;
+  }
+
   const eqDe = (id) => (datos && datos.equipos.find(e => e.id === id)) || { nombre: '', color: '#9aa3d6' };
 
   /* ---------- Fondo de estrellas ---------- */
@@ -176,6 +186,7 @@
     } else {
       lista.push({ id: 'general', pinta: () => slideGeneral(r) });
       lista.push({ id: 'equipos', pinta: slideEquipos });
+      if (VIDEO) lista.push({ id: 'video', pinta: () => '' });
       ESPECIALES.forEach(es => { if (r[es.id] && r[es.id].length && (es.id !== 'superviviente' || datos.partida.ronda)) lista.push({ id: es.id, pinta: () => slideEspecial(es, r[es.id]) }); });
     }
     const actual = slides[idx] && slides[idx].id;
@@ -195,6 +206,7 @@
   function repintar(actualizar) {
     const s = slides[idx];
     if (!s) return;
+    $('escena').dataset.video = !VIDEO ? '' : s.id === 'portada' ? 'portada' : s.id === 'video' ? 'solo' : '';
     const esc_ = $('escenario');
     const rects = new Map();
     if (actualizar) esc_.querySelectorAll('[data-id]').forEach(el => rects.set(el.dataset.id, el.getBoundingClientRect().top));

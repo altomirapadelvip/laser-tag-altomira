@@ -6,5 +6,11 @@ window.LT_CONFIG = {
     repo: 'laser-tag-altomira',
     rama: 'datos',      // rama donde se guardan los datos en directo
     ruta: 'data/marcador.json'
+  },
+  // Vídeo promocional de la tele (YouTube, sin sonido y en bucle). Para cambiarlo,
+  // pon aquí el código que va después de "v=" en el enlace de YouTube. Vacío = sin vídeo.
+  video: {
+    youtube: 'p7-_Ht08cuk',
+    texto: 'Láser Tag en el Complejo Altomira'
   }
 };
