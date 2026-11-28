@@ -165,7 +165,8 @@
   function pintarMision() {
     const p = estado.partida;
     $('listaMisiones').innerHTML = juego().misiones.map(m =>
-      '<button class="mis' + (p.mision === m.id ? ' on' : '') + '" data-m="' + m.id + '"' + (p.timer.estado === 'corriendo' ? ' disabled' : '') + '><b>' + esc(m.nombre) + '</b><span>' + esc(m.descripcion) + '</span></button>').join('');
+      '<button class="mis' + (p.mision === m.id ? ' on' : '') + '" data-m="' + m.id + '"' + (p.timer.estado === 'corriendo' ? ' disabled' : '') + '><b>' + esc(m.nombre) + '</b><span>' + esc(m.descripcion) + '</span>' +
+      (p.mision === m.id && m.reglas ? '<ol class="mis-reglas">' + m.reglas.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' + (m.montaje ? '<span class="mis-montaje"><b>Cómo se monta:</b> ' + esc(m.montaje) + '</span>' : '') : '') + '</button>').join('');
     $('mMin').textContent = Math.round(p.timer.duracionMs / 60000);
     $('bIniciar').textContent = p.timer.estado === 'pausado' ? 'Seguir' : 'Iniciar';
     $('bIniciar').disabled = p.timer.estado === 'corriendo';

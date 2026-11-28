@@ -3,6 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = LT.esc;
   const ROTACION_MS = 10000;
+  const LECTURA_MS = 16000;   // reglas y normas: más tiempo para leerlas
+  let normaTurno = 0;
 
   const ICONOS = {
     mira: '<svg viewBox="0 0 64 64" class="ico" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="currentColor" stroke-width="4"/></svg>',
@@ -215,12 +217,18 @@
       lista.push({ id: 'premios', pinta: () => slidePremios(r) });
     } else if (!datos.jugadores.length || !datos.partida.ronda && datos.jugadores.every(j => j.pts === 0)) {
       lista.push({ id: 'portada', pinta: slidePortada });
+      if (hayReglas()) lista.push({ id: 'reglas', pinta: slideReglas, ms: LECTURA_MS });
+      if (hayNormas()) lista.push({ id: 'normas', pinta: slideNormas, ms: LECTURA_MS });
+      if (QR_RANKING) lista.push({ id: 'mes', pinta: slideMes });
       if (datos.jugadores.length) lista.push({ id: 'equipos', pinta: slideEquipos });
     } else {
       lista.push({ id: 'general', pinta: () => slideGeneral(r) });
       lista.push({ id: 'equipos', pinta: slideEquipos });
+      if (hayReglas()) lista.push({ id: 'reglas', pinta: slideReglas, ms: LECTURA_MS });
       if (VIDEO) lista.push({ id: 'video', pinta: () => '' });
       ESPECIALES.forEach(es => { if (r[es.id] && r[es.id].length && (es.id !== 'superviviente' || datos.partida.ronda)) lista.push({ id: es.id, pinta: () => slideEspecial(es, r[es.id]) }); });
+      if (hayNormas()) lista.push({ id: 'normas', pinta: slideNormas, ms: LECTURA_MS });
+      if (QR_RANKING) lista.push({ id: 'mes', pinta: slideMes });
     }
     const actual = slides[idx] && slides[idx].id;
     slides = lista;
@@ -232,7 +240,11 @@
   function mostrar() {
     clearTimeout(rotTimer);
     repintar(false);
-    if (slides.length > 1) rotTimer = setTimeout(() => { idx = (idx + 1) % slides.length; mostrar(); }, ROTACION_MS);
+    const s = slides[idx];
+    if (slides.length > 1) rotTimer = setTimeout(() => {
+      if (s && s.id === 'normas') normaTurno++;   // la próxima vez sale la siguiente tanda de normas
+      idx = (idx + 1) % slides.length; mostrar();
+    }, (s && s.ms) || ROTACION_MS);
   }
 
   /* Repinta el slide actual. Si solo cambian datos, mantiene la posición y anima las filas que se mueven. */
@@ -260,6 +272,57 @@
   }
 
   const titulo = (t, sub, brillo) => '<div class="slide-tit" style="--brillo:' + (brillo || 'rgba(181,220,42,.5)') + '"><h2>' + esc(t) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>';
+
+  /* ---------- Reglas de la misión y normas ---------- */
+  const juegoCfg = () => (datos && LT.JUEGOS && LT.JUEGOS[datos.juego.id]) || null;
+  const hayReglas = () => !!(datos.partida.mision.reglas && datos.partida.mision.reglas.length);
+  const hayNormas = () => { const j = juegoCfg(); return !!(j && j.normas && j.normas.length); };
+
+  function slideReglas() {
+    const m = datos.partida.mision;
+    const j = juegoCfg();
+    const mj = j && j.misiones.find(x => x.id === m.id);
+    const puntos = mj ? mj.acciones.map(a => j.acciones[a]).filter(Boolean) : [];
+    return titulo('Reglas de la misión', m.nombre) +
+      '<div class="reglas"><ol class="reglas-lista">' + m.reglas.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+      (puntos.length ? '<div class="reglas-puntos"><h3>Puntos</h3>' + puntos.map(a =>
+        '<div class="rp' + (a.puntos < 0 ? ' menos' : '') + '"><span>' + esc(a.nombre) + '</span><b class="num">' + (a.puntos > 0 ? '+' : '') + a.puntos + '</b></div>').join('') + '</div>' : '') +
+      '</div>';
+  }
+
+  function slideNormas() {
+    const lista = juegoCfg().normas;
+    const n = lista[normaTurno % lista.length];
+    return titulo(n.titulo, 'Para que todos lo pasemos genial', n.color + '88') +
+      '<ul class="normas" style="--c:' + esc(n.color) + '">' + n.items.map((t, i) =>
+        '<li style="animation-delay:' + (0.15 + i * 0.12).toFixed(2) + 's"><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>').join('') + '</ul>';
+  }
+
+  /* ---------- Ranking del mes (historial público) con QR a la página del móvil ---------- */
+  const URL_RANKING = new URL('ranking.html', location.href).href;
+  const QR_RANKING = qrSvg(URL_RANKING);
+  let historial = [];
+  async function cargarHistorial() {
+    const g = (window.LT_CONFIG && window.LT_CONFIG.github) || {};
+    try {
+      const r = await fetch('https://raw.githubusercontent.com/' + g.owner + '/' + g.repo + '/' + (g.rama || 'datos') + '/data/historial.json', { cache: 'no-cache' });
+      if (r.ok) historial = (await r.json()).partidas || [];
+    } catch (e) { /* sin conexión: se queda el último */ }
+  }
+  if (QR_RANKING) { cargarHistorial(); setInterval(cargarHistorial, 5 * 60 * 1000); }
+
+  function slideMes() {
+    const hoy = new Date();
+    const r = LT.rankingMensual(historial, hoy.getFullYear(), hoy.getMonth());
+    const mesTxt = hoy.toLocaleDateString('es-ES', { month: 'long' });
+    const top = r.jugadores.slice(0, 6);
+    const lista = top.length
+      ? '<ol class="lista">' + top.map((j, i) => '<li class="fila" style="--c:var(--marca)"><span class="p num">' + (i + 1) + '</span><span class="c"></span><span class="n">' + esc(j.n) + '</span><span class="v num">' + j.pts + '<small>pts</small></span></li>').join('') + '</ol>'
+      : '<div class="mes-vacio">Todavía no hay partidas este mes.<br><b>¡El primer puesto está libre!</b></div>';
+    return titulo('Ranking de ' + mesTxt, r.partidas ? r.partidas + (r.partidas === 1 ? ' partida jugada' : ' partidas jugadas') + ' este mes' : 'Suma puntos en cada partida') +
+      '<div class="mes-slide">' + lista + '<div class="qr-grande mes-qr"><span class="qr-tit">Mira tu puesto</span>' + QR_RANKING +
+      '<span class="qr-cta">Escanéame con el móvil</span><b>Ranking mensual</b></div></div>';
+  }
 
   function slidePortada() {
     return '<div class="portada"><span class="eyebrow">' + esc(datos.juego.nombre) + ' · Complejo Altomira</span><h2>' + esc(datos.juego.historia) + '</h2><p>' + esc(datos.juego.lema || '') + '</p>' +

@@ -135,6 +135,28 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
 .barra-eq .v { font: 700 3rem var(--display); font-variant-numeric: tabular-nums; text-align: right; }
 .barra-eq.lidera .nombre::before { content: "★ "; color: var(--oro); }
 
+/* Reglas de la misión y normas */
+.reglas { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-content: center; min-height: 0; }
+.reglas-lista { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 1.2rem; align-content: center; }
+.reglas-lista li { counter-increment: r; display: grid; grid-template-columns: 4rem 1fr; align-items: center; gap: 1.4rem; font-size: 2.3rem; font-weight: 600; line-height: 1.2; padding: 1rem 1.4rem; border-radius: .8rem; background: rgba(19,24,56,.75); border: 1px solid var(--borde); animation: entra .6s both; }
+.reglas-lista li:nth-child(2) { animation-delay: .12s; } .reglas-lista li:nth-child(3) { animation-delay: .24s; } .reglas-lista li:nth-child(4) { animation-delay: .36s; } .reglas-lista li:nth-child(5) { animation-delay: .48s; }
+.reglas-lista li::before { content: counter(r); display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; font: 700 2.2rem var(--display); color: var(--noche); background: var(--marca); box-shadow: 0 0 1.2rem rgba(181,220,42,.55); }
+.reglas-puntos { align-self: center; display: grid; gap: .7rem; padding: 1.6rem 1.8rem; border-radius: 1rem; border: 2px solid var(--marca); background: rgba(10,13,34,.85); box-shadow: 0 0 2.4rem rgba(181,220,42,.2); }
+.reglas-puntos h3 { margin: 0 0 .4rem; font: 700 1.3rem var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--tenue); }
+.rp { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.8rem; font-weight: 600; }
+.rp b { font: 700 2.4rem var(--display); color: var(--ok); }
+.rp.menos b { color: var(--peligro); }
+.normas { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; align-content: center; max-width: 82rem; }
+.normas li { display: grid; grid-template-columns: 3.6rem 1fr; align-items: center; gap: 1.6rem; font-size: 2.1rem; font-weight: 600; line-height: 1.2; padding: .7rem 1.6rem; border-radius: .8rem; background: rgba(19,24,56,.75); border: 1px solid var(--borde); border-left: 6px solid var(--c); animation: entra .6s both; }
+.normas i { font-style: normal; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: .8rem; font: 700 2.3rem var(--display); color: var(--c); border: 2px solid var(--c); box-shadow: 0 0 1.2rem color-mix(in srgb, var(--c) 50%, transparent); }
+
+.slide.quieto .reglas-lista li, .slide.quieto .normas li { animation: none; }
+
+.mes-slide { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; min-height: 0; }
+.mes-qr { display: grid; }
+.mes-vacio { text-align: center; font-size: 2.6rem; color: var(--tenue); line-height: 1.3; }
+.mes-vacio b { color: var(--marca); }
+
 /* Portada sin datos */
 .portada { display: grid; place-items: center; text-align: center; align-content: center; gap: 1.2rem; }
 .portada h2 { margin: 0; font: 700 5.6rem var(--display); letter-spacing: .05em; text-transform: uppercase; line-height: 1; background: linear-gradient(90deg, var(--marca), var(--marca-2)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 1.4rem rgba(181,220,42,.35)); text-wrap: balance; }
@@ -208,5 +230,7 @@ body.tele { height: 100%; overflow: hidden; background: radial-gradient(120% 90%
   .barra-eq { grid-template-columns: 1fr auto; }
   .barra-eq .pista { grid-column: 1 / -1; grid-row: 2; }
   .pie { grid-template-columns: 1fr; }
+  .reglas, .mes-slide { grid-template-columns: 1fr; }
+  .reglas-lista li, .normas li { font-size: 1.9rem; }
   .aviso-txt { font-size: 5rem; }
 }

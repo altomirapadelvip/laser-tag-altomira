@@ -273,13 +273,40 @@ window.LT = window.LT || {};
       marca: ahora,
       partida: {
         id: p.id, ronda: p.ronda, fase: p.fase, ganador: p.ganador,
-        mision: { id: mision.id, nombre: mision.nombre, descripcion: mision.descripcion },
+        mision: { id: mision.id, nombre: mision.nombre, descripcion: mision.descripcion, reglas: mision.reglas || [] },
         timer: { estado: p.timer.estado, restanteMs: LT.restante(p.timer, ahora), duracionMs: p.timer.duracionMs },
         aviso: p.aviso, agente
       },
       equipos: estado.equipos.map(e => ({ id: e.id, nombre: e.nombre, color: e.color, pts: st.equipos[e.id] || 0 })),
       jugadores
     };
+  };
+
+  /* Ranking de un mes a partir del historial público (data/historial.json).
+     Un jugador se identifica por su nombre visible (nombre de pila o alias), sin tildes ni mayúsculas. */
+  LT.rankingMensual = function (partidas, anio, mes) {
+    const clave = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const delMes = (partidas || []).filter(h => { const f = new Date(h.fecha); return f.getFullYear() === anio && f.getMonth() === mes; });
+    const js = new Map(), eqs = new Map();
+    delMes.forEach(h => {
+      const ganador = h.equipos && h.equipos.length ? [...h.equipos].sort((a, b) => b.pts - a.pts)[0] : null;
+      (h.equipos || []).forEach(e => {
+        const k = clave(e.nombre); if (!k) return;
+        const x = eqs.get(k) || { nombre: e.nombre, color: e.color, pts: 0, partidas: 0, victorias: 0 };
+        x.pts += e.pts; x.partidas++; if (ganador && ganador.nombre === e.nombre && e.pts > 0) x.victorias++;
+        eqs.set(k, x);
+      });
+      (h.clasificacion || []).forEach((c, i) => {
+        const k = clave(c.n); if (!k) return;
+        const x = js.get(k) || { n: c.n, pts: 0, partidas: 0, mejor: -Infinity, imp: 0, cap: 0, podios: 0 };
+        x.pts += c.pts; x.partidas++; x.mejor = Math.max(x.mejor, c.pts); x.imp += c.imp || 0; x.cap += c.cap || 0;
+        if (i < 3) x.podios++;
+        js.set(k, x);
+      });
+    });
+    const jugadores = [...js.values()].sort((a, b) => b.pts - a.pts || b.podios - a.podios || a.n.localeCompare(b.n, 'es'));
+    const equipos = [...eqs.values()].sort((a, b) => b.victorias - a.victorias || b.pts - a.pts);
+    return { partidas: delMes.length, jugadores, equipos };
   };
 
   LT.formatoTiempo = function (ms) {
